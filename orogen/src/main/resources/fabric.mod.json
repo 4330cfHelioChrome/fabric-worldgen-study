@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "orogen",
+  "version": "${version}",
+  "name": "Orogen",
+  "description": "Tectonic-style terrain: mountain ranges on plate boundaries, stepped plateaus and river canyons.",
+  "authors": ["4330cfHelioChrome"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": { "main": ["com.helio.orogen.Orogen"] },
+  "depends": { "fabricloader": ">=0.20.1", "minecraft": "~1.21.11", "java": ">=21", "fabric-api": "*" }
+}
