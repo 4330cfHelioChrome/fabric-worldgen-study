@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "worldgenstudy",
+  "version": "${version}",
+  "name": "Worldgen Study",
+  "description": "Example mod: adds Ruby Ore that generates in the Overworld.",
+  "authors": ["4330cfHelioChrome"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.helio.worldgenstudy.WorldgenStudy"]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
