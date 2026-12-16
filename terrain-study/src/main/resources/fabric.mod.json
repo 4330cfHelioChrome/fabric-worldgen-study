@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "terrainstudy",
+  "version": "${version}",
+  "name": "Terrain Study",
+  "description": "Example mod: a 'Peaks' world type with custom terrain generation.",
+  "authors": ["4330cfHelioChrome"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": { "main": ["com.helio.terrainstudy.TerrainStudy"] },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
