@@ -1,5 +1,9 @@
 # fabric-worldgen-study
 
+Two example mods:
+- **Root project**: Ruby Ore (feature generation).
+- **[`terrain-study/`](terrain-study)**: "Peaks" world type (terrain generation).
+
 Example Fabric mod (Minecraft Java **1.21.11**) that adds **Ruby Ore** and generates it in the Overworld.
 
 ## Requirements
