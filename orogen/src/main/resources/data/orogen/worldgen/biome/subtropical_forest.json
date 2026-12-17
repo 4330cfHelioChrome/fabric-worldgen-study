@@ -80,7 +80,8 @@
       "minecraft:patch_sugar_cane",
       "minecraft:patch_firefly_bush_near_water",
       "minecraft:vines",
-      "minecraft:patch_melon_sparse"
+      "minecraft:patch_melon_sparse",
+      "minecraft:fallen_jungle_tree"
     ],
     [
       "minecraft:freeze_top_layer"
