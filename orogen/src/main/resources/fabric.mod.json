@@ -3,7 +3,7 @@
   "id": "orogen",
   "version": "${version}",
   "name": "Orogen",
-  "description": "Realistic Earth-like terrain: curved mountain ranges, rolling hills and meandering rivers.",
+  "description": "Continental-scale realistic terrain with 19 custom biomes: mountain belts, rivers, climate zones.",
   "authors": ["4330cfHelioChrome"],
   "license": "MIT",
   "environment": "*",
