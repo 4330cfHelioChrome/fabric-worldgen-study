@@ -2,11 +2,15 @@
   "type": "minecraft:cache_2d",
   "argument": {
     "type": "minecraft:add",
-    "argument1": "orogen:ranges",
+    "argument1": {
+      "type": "minecraft:add",
+      "argument1": "orogen:ranges",
+      "argument2": "orogen:hills"
+    },
     "argument2": {
       "type": "minecraft:add",
-      "argument1": "orogen:hills",
-      "argument2": "orogen:rivers"
+      "argument1": "orogen:rivers",
+      "argument2": "orogen:ocean_floor"
     }
   }
 }
