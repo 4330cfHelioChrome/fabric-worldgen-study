@@ -1,0 +1,12 @@
+{
+  "values": [
+    "orogen:glacier_peaks",
+    "orogen:rocky_peaks",
+    "orogen:alpine_tundra",
+    "orogen:montane_forest",
+    "orogen:highlands",
+    "orogen:tundra",
+    "orogen:boreal_forest",
+    "orogen:temperate_rainforest"
+  ]
+}
