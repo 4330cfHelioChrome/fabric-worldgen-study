@@ -11,12 +11,12 @@
           "type": "minecraft:add",
           "argument1": {
             "type": "minecraft:add",
-            "argument1": "minecraft:overworld/depth",
+            "argument1": "minecraft:overworld_large_biomes/depth",
             "argument2": "orogen:height"
           },
           "argument2": {
             "type": "minecraft:mul",
-            "argument1": "minecraft:overworld/jaggedness",
+            "argument1": "minecraft:overworld_large_biomes/jaggedness",
             "argument2": {
               "type": "minecraft:half_negative",
               "argument": {
@@ -28,7 +28,7 @@
             }
           }
         },
-        "argument2": "minecraft:overworld/factor"
+        "argument2": "minecraft:overworld_large_biomes/factor"
       }
     }
   },
