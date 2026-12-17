@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:random_selector",
+  "config": {
+    "features": [
+      {
+        "feature": "orogen:tall_spruce_checked",
+        "chance": 0.55
+      },
+      {
+        "feature": "orogen:tall_pine_checked",
+        "chance": 0.6
+      }
+    ],
+    "default": "orogen:tall_birch_checked"
+  }
+}
