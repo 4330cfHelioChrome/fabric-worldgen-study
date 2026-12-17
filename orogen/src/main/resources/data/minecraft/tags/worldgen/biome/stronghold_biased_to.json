@@ -1,0 +1,22 @@
+{
+  "values": [
+    "orogen:glacier_peaks",
+    "orogen:rocky_peaks",
+    "orogen:alpine_tundra",
+    "orogen:alpine_meadow",
+    "orogen:montane_forest",
+    "orogen:highlands",
+    "orogen:tundra",
+    "orogen:boreal_forest",
+    "orogen:cold_steppe",
+    "orogen:prairie",
+    "orogen:deciduous_forest",
+    "orogen:temperate_rainforest",
+    "orogen:mediterranean_scrub",
+    "orogen:oak_woodland",
+    "orogen:subtropical_forest",
+    "orogen:hot_desert",
+    "orogen:dry_savanna",
+    "orogen:tropical_rainforest"
+  ]
+}
