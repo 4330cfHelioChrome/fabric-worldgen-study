@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:cache_2d",
+  "argument": {
+    "type": "minecraft:clamp",
+    "input": {
+      "type": "minecraft:mul",
+      "argument1": "orogen:land_mask",
+      "argument2": {
+        "type": "minecraft:mul",
+        "argument1": "orogen:plate_ridge",
+        "argument2": "orogen:coast_boost"
+      }
+    },
+    "min": 0.0,
+    "max": 1.0
+  }
+}
