@@ -3,7 +3,7 @@
   "id": "orogen",
   "version": "${version}",
   "name": "Orogen",
-  "description": "Tectonic-style terrain: mountain ranges on plate boundaries, stepped plateaus and river canyons.",
+  "description": "Realistic Earth-like terrain: curved mountain ranges, rolling hills and meandering rivers.",
   "authors": ["4330cfHelioChrome"],
   "license": "MIT",
   "environment": "*",
