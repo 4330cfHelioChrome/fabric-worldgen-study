@@ -18,21 +18,41 @@
     },
     "argument2": {
       "type": "minecraft:mul",
-      "argument1": 1.4,
+      "argument1": 2.6,
       "argument2": {
         "type": "minecraft:mul",
         "argument1": "orogen:plate_ridge",
         "argument2": {
           "type": "minecraft:add",
-          "argument1": 0.75,
+          "argument1": 0.6,
           "argument2": {
             "type": "minecraft:mul",
-            "argument1": 0.35,
+            "argument1": 0.5,
             "argument2": {
-              "type": "minecraft:noise",
-              "noise": "orogen:detail",
-              "xz_scale": 0.5,
-              "y_scale": 0.0
+              "type": "minecraft:clamp",
+              "input": {
+                "type": "minecraft:add",
+                "argument1": 1.0,
+                "argument2": {
+                  "type": "minecraft:mul",
+                  "argument1": -1.0,
+                  "argument2": {
+                    "type": "minecraft:abs",
+                    "argument": {
+                      "type": "minecraft:mul",
+                      "argument1": 2.0,
+                      "argument2": {
+                        "type": "minecraft:noise",
+                        "noise": "orogen:detail",
+                        "xz_scale": 0.5,
+                        "y_scale": 0.0
+                      }
+                    }
+                  }
+                }
+              },
+              "min": 0.0,
+              "max": 1.0
             }
           }
         }
