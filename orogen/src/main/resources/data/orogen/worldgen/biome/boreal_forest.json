@@ -75,7 +75,9 @@
       "minecraft:patch_pumpkin",
       "minecraft:patch_sugar_cane",
       "minecraft:patch_firefly_bush_near_water",
-      "minecraft:patch_berry_common"
+      "minecraft:patch_berry_common",
+      "orogen:mossy_boulders",
+      "minecraft:fallen_spruce_tree"
     ],
     [
       "minecraft:freeze_top_layer"
