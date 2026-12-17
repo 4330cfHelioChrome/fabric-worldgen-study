@@ -3,6 +3,9 @@
 Fabric mod (MC 1.21.11): **Orogen** world type with tectonic-style terrain. Data only.
 Inspired by Tectonic, Lithosphere, Terralith-style landforms (no code copied).
 
+## Download
+Prebuilt jar: [`releases/orogen-1.0.0.jar`](../releases/orogen-1.0.0.jar). Needs Fabric Loader + Fabric API.
+
 ## Use
 ```bash
 cd orogen
