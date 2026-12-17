@@ -1,0 +1,7 @@
+{
+  "values": [
+    "orogen:boreal_forest",
+    "orogen:temperate_rainforest",
+    "orogen:tropical_rainforest"
+  ]
+}
