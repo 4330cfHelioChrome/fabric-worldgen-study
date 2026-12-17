@@ -76,7 +76,8 @@
     ],
     [
       "minecraft:glow_lichen",
-      "minecraft:patch_pumpkin"
+      "minecraft:patch_pumpkin",
+      "orogen:boulders_sparse"
     ],
     [
       "minecraft:freeze_top_layer"
