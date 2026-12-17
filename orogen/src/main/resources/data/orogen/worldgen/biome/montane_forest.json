@@ -67,7 +67,7 @@
     ],
     [
       "minecraft:glow_lichen",
-      "minecraft:trees_windswept_forest",
+      "orogen:trees_montane_forest",
       "minecraft:patch_bush",
       "minecraft:flower_default",
       "minecraft:patch_grass_badlands",
