@@ -4,59 +4,24 @@
   "argument2": {
     "type": "minecraft:mul",
     "argument1": {
-      "type": "minecraft:add",
-      "argument1": 0.7,
-      "argument2": {
-        "type": "minecraft:mul",
-        "argument1": -0.3,
-        "argument2": "minecraft:overworld_large_biomes/erosion"
-      }
+      "type": "minecraft:mul",
+      "argument1": {
+        "type": "minecraft:add",
+        "argument1": 0.7,
+        "argument2": {
+          "type": "minecraft:mul",
+          "argument1": -0.3,
+          "argument2": "minecraft:overworld_large_biomes/erosion"
+        }
+      },
+      "argument2": "orogen:coast_boost"
     },
     "argument2": {
       "type": "minecraft:mul",
       "argument1": 1.4,
       "argument2": {
         "type": "minecraft:mul",
-        "argument1": {
-          "type": "minecraft:cube",
-          "argument": {
-            "type": "minecraft:clamp",
-            "input": {
-              "type": "minecraft:add",
-              "argument1": 1.0,
-              "argument2": {
-                "type": "minecraft:mul",
-                "argument1": -1.0,
-                "argument2": {
-                  "type": "minecraft:abs",
-                  "argument": {
-                    "type": "minecraft:mul",
-                    "argument1": 3.0,
-                    "argument2": {
-                      "type": "minecraft:shifted_noise",
-                      "noise": "orogen:boundary",
-                      "xz_scale": 0.1,
-                      "y_scale": 0.0,
-                      "shift_x": {
-                        "type": "minecraft:mul",
-                        "argument1": 25.0,
-                        "argument2": "minecraft:shift_x"
-                      },
-                      "shift_y": 0.0,
-                      "shift_z": {
-                        "type": "minecraft:mul",
-                        "argument1": 25.0,
-                        "argument2": "minecraft:shift_z"
-                      }
-                    }
-                  }
-                }
-              }
-            },
-            "min": 0.0,
-            "max": 1.0
-          }
-        },
+        "argument1": "orogen:plate_ridge",
         "argument2": {
           "type": "minecraft:add",
           "argument1": 0.75,
