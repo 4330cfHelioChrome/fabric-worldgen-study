@@ -1,0 +1,8 @@
+{
+  "values": [
+    "orogen:glacier_peaks",
+    "orogen:rocky_peaks",
+    "orogen:alpine_tundra",
+    "orogen:alpine_meadow"
+  ]
+}
