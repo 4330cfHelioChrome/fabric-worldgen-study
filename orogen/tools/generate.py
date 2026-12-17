@@ -51,7 +51,7 @@ def walk(o, old, new):
     return new if o == old else o
 
 # ================================================================ world height
-MIN_Y, HEIGHT = -64, 448            # top = 384 (vanilla 320)
+MIN_Y, HEIGHT = -64, 704            # top = 640 (vanilla 320)
 TOP = MIN_Y + HEIGHT
 dt = load('dimension_type/overworld.json')
 dt['height'] = dt['logical_height'] = HEIGHT
@@ -86,8 +86,11 @@ df('plate_ridge', cache(cube(ridge)))
 # active margins: belts are ~60% taller near coasts (Andes-style), lower deep inland
 df('coast_boost', add(1.0, mul(0.6, band(CONT, 0.05, 6.0))))
 amp = mul(add(0.7, mul(-0.3, ERO)), "orogen:coast_boost")
-df('ranges', mul("orogen:land_mask", mul(amp, mul(1.4, mul("orogen:plate_ridge",
-                                                          add(0.75, mul(0.35, nz("orogen:detail", 0.5))))))))
+# ridged detail (1-|n|): arêtes and valleys aligned with the belt instead of vanilla's random spikes
+ridged = cl(add(1.0, mul(-1.0, ab(mul(2.0, nz("orogen:detail", 0.5))))), 0.0, 1.0)
+df('ranges', mul("orogen:land_mask", mul(amp, mul(2.6, mul("orogen:plate_ridge", add(0.6, mul(0.5, ridged)))))))
+# smooth 0..1 elevation signal for biome placement (no detail noise -> clean biome borders)
+df('relief', cache(cl(mul("orogen:land_mask", mul("orogen:plate_ridge", "orogen:coast_boost")), 0.0, 1.0)))
 df('hills', mul("orogen:land_mask", mul(add(0.5, mul(-0.5, ERO)), mul(0.22, nz("orogen:hills", 0.5)))))
 # oceans: mid-ocean ridges in open ocean, trenches just off continental margins
 df('ocean_floor', mul("orogen:plate_ridge",
@@ -101,10 +104,11 @@ df('river_mask', mul("orogen:land_mask", mul(lowland, narrow)))
 df('rivers', mul(-1.0, mul("orogen:land_mask", mul(lowland, add(mul(0.4, narrow), mul(0.2, sq(wide)))))))
 df('height', cache(add(add("orogen:ranges", "orogen:hills"), add("orogen:rivers", "orogen:ocean_floor"))))
 # 3D crags: cliffs and overhangs on mountain flanks only (terrain shape, not biomes)
-df('crags', mul(cl(mul(2.0, "orogen:ranges"), 0.0, 1.0), mul(0.12, nz("orogen:crag", 1.0, 2.0))))
+df('crags', mul(cl(mul(2.0, "orogen:relief"), 0.0, 1.0), mul(0.06, nz("orogen:crag", 1.0, 0.5))))
 H = add("orogen:depth", "orogen:height")
-df('sloped_cheese', walk(load('worldgen/density_function/overworld_large_biomes/sloped_cheese.json'),
-                         LB + 'depth', add(H, "orogen:crags")))
+sc = walk(load('worldgen/density_function/overworld_large_biomes/sloped_cheese.json'), LB + 'depth', add(H, "orogen:crags"))
+sc = walk(sc, LB + 'jaggedness', 0.0)   # vanilla jagged spikes ignore our belts -> removed
+df('sloped_cheese', sc)
 
 # ================================================================ noise settings
 ns = load('worldgen/noise_settings/large_biomes.json')
@@ -115,13 +119,15 @@ OLD_SLIDE = {"type": "minecraft:y_clamped_gradient", "from_value": 1.0, "from_y"
 ns = walk(ns, OLD_SLIDE, dict(OLD_SLIDE, from_y=TOP - 24, to_y=TOP - 8))
 r = ns['noise_router']
 r['depth'] = H
-r['erosion'] = cl(add(ERO, mul(-1.5, "orogen:ranges")), -1.0, 1.0)
-r['temperature'] = cl(add(r['temperature'], mul(-0.9, "orogen:ranges")), -1.0, 1.0)      # lapse rate
+r['erosion'] = cl(add(ERO, mul(-1.5, "orogen:relief")), -1.0, 1.0)
+r['temperature'] = cl(add(r['temperature'], mul(-0.9, "orogen:relief")), -1.0, 1.0)      # lapse rate
 r['vegetation'] = cl(add(r['vegetation'], mul(-0.5, cl(add(CONT, -0.3), 0.0, 1.0))), -1.0, 1.0)  # dry interiors
 r['ridges'] = cl(add(mul(0.4, "minecraft:overworld/ridges"),
-                     add("orogen:ranges", mul(-2.0, "orogen:river_mask"))), -1.0, 1.0)
+                     add("orogen:relief", mul(-2.0, "orogen:river_mask"))), -1.0, 1.0)
 psl = walk(r['preliminary_surface_level'], LB + 'offset', add(LB + 'offset', "orogen:height"))
-r['preliminary_surface_level'] = walk(psl, VGRAD, GRAD)
+psl = walk(psl, VGRAD, GRAD)
+psl['upper_bound'] = float(TOP)   # vanilla estimate caps at 320 and ignores our height
+r['preliminary_surface_level'] = psl
 
 # ---------------------------------------------------------------- surface rules
 def stone_depth(offset): return {"type": "minecraft:stone_depth", "add_surface_depth": False, "offset": offset,
@@ -154,9 +160,12 @@ custom_surface = [
 above = ns['surface_rule']['sequence'][1]['then_run']['sequence']
 above[0:0] = custom_surface
 # rock strata: thin wavy bands in exposed stone (cliffs, caves). Calm palette.
-LAYERS = [(52, 57, 'andesite'), (70, 72, 'tuff'), (88, 95, 'andesite'), (112, 114, 'calcite'),
-          (128, 136, 'andesite'), (150, 152, 'tuff'), (170, 178, 'andesite'), (196, 198, 'calcite'),
-          (215, 222, 'andesite'), (240, 242, 'tuff'), (262, 270, 'andesite'), (292, 294, 'calcite')]
+PATTERN = [(7, 'andesite'), (2, 'tuff'), (7, 'andesite'), (2, 'calcite')]
+LAYERS, y, i = [], 52, 0
+while y < TOP - 40:
+    t, blk = PATTERN[i % 4]
+    LAYERS.append((y, y + t, blk))
+    y += 20 + (i * 7) % 9; i += 1
 strata = []
 for i, (lo, hi, blk) in enumerate(LAYERS):
     rule = cond(y_above(lo, 2), cond(NOT(y_above(hi, 2)), block(blk)))
@@ -174,6 +183,55 @@ def placed(name, feature, rarity):
 placed('boulders_sparse', 'orogen:andesite_boulder', 6)
 placed('boulders_common', 'orogen:andesite_boulder', 2)
 placed('mossy_boulders', 'orogen:mossy_boulder', 3)
+
+# ================================================================ trees (taller, bare lower trunks, broad crowns)
+def setp(o, path, v):
+    for k in path[:-1]: o = o[k]
+    o[path[-1]] = v
+U = lambda lo, hi: {"type": "minecraft:uniform", "min_inclusive": lo, "max_inclusive": hi}
+SAPLING = {'spruce': 'spruce_sapling', 'oak': 'oak_sapling', 'birch': 'birch_sapling'}
+def tree(name, src, sapling, changes):
+    c = load(f'worldgen/configured_feature/{src}.json')
+    for path, v in changes.items():
+        setp(c['config'], path.split('.'), v)
+    dump(W + f'configured_feature/{name}.json', c)
+    dump(W + f'placed_feature/{name}_checked.json', {"feature": f"orogen:{name}", "placement": [
+        {"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:would_survive",
+         "state": {"Name": f"minecraft:{sapling}", "Properties": {"stage": "0"}}}}]})
+tree('tall_spruce', 'spruce', 'spruce_sapling', {
+    'trunk_placer.base_height': 12, 'trunk_placer.height_rand_a': 6, 'trunk_placer.height_rand_b': 3,
+    'foliage_placer.radius': U(2, 3), 'foliage_placer.trunk_height': U(4, 7)})
+tree('tall_pine', 'pine', 'spruce_sapling', {
+    'trunk_placer.base_height': 14, 'trunk_placer.height_rand_a': 6,
+    'foliage_placer.height': U(5, 8), 'foliage_placer.radius': U(1, 2)})
+tree('old_oak', 'fancy_oak_leaf_litter', 'oak_sapling', {
+    'trunk_placer.base_height': 7, 'trunk_placer.height_rand_a': 9, 'foliage_placer.height': 5})
+tree('mature_oak', 'oak_leaf_litter', 'oak_sapling', {
+    'trunk_placer.base_height': 6, 'trunk_placer.height_rand_a': 3, 'foliage_placer.height': 4})
+tree('tall_birch', 'birch_leaf_litter', 'birch_sapling', {
+    'trunk_placer.base_height': 9, 'trunk_placer.height_rand_a': 4, 'foliage_placer.height': 4})
+def forest(ratio, factor, offset):   # patchy density with natural clearings
+    return {"type": "minecraft:noise_based_count", "noise_to_count_ratio": ratio,
+            "noise_factor": factor, "noise_offset": offset}
+def sparse(chance): return {"type": "minecraft:rarity_filter", "chance": chance}
+# biome: (count placement, [(tree, chance)...], default tree). Biomes not listed keep vanilla trees.
+TREES = {
+ 'boreal_forest':    (forest(10, 160.0, 0.5), [('tall_spruce', 0.55), ('tall_pine', 0.6)], 'tall_birch'),
+ 'montane_forest':   (forest(7, 160.0, 0.3), [('tall_pine', 0.5)], 'tall_spruce'),
+ 'deciduous_forest': (forest(10, 160.0, 0.45), [('old_oak', 0.3), ('tall_birch', 0.25)], 'mature_oak'),
+ 'oak_woodland':     (forest(3, 200.0, 0.0), [('old_oak', 0.5)], 'mature_oak'),
+ 'alpine_meadow':    (sparse(4), [], 'tall_spruce'),
+ 'highlands':        (sparse(6), [], 'tall_pine'),
+ 'prairie':          (sparse(20), [], 'old_oak'),
+ 'cold_steppe':      (sparse(24), [], 'tall_pine'),
+}
+for b, (count, mix, default) in TREES.items():
+    dump(W + f'configured_feature/trees_{b}.json', {"type": "minecraft:random_selector", "config": {
+        "features": [{"feature": f"orogen:{t}_checked", "chance": c} for t, c in mix],
+        "default": f"orogen:{default}_checked"}})
+    dump(W + f'placed_feature/trees_{b}.json', {"feature": f"orogen:trees_{b}", "placement": [
+        count, {"type": "minecraft:in_square"}, {"type": "minecraft:surface_water_depth_filter", "max_water_depth": 0},
+        {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"}, {"type": "minecraft:biome"}]})
 
 # ================================================================ biomes
 # name: (vanilla source, overrides, display name, extra features)
@@ -209,6 +267,11 @@ for name, (src, ov, disp, extra) in BIOMES.items():
     if 'grass' in ov: b['effects']['grass_color'] = ov['grass']
     if 'foliage' in ov: b['effects']['foliage_color'] = ov['foliage']
     b['_extra'] = [ref(e) for e in extra]
+    if name in TREES:   # swap vanilla tree features for this biome's own mix, same position
+        veg = b['features'][VEG]
+        idx = [i for i, f in enumerate(veg) if f.startswith('minecraft:trees_')]
+        veg[idx[0]] = f'orogen:trees_{name}'
+        for i in reversed(idx[1:]): veg.pop(i)
     biome_data['orogen:' + name] = b
     lang[f'biome.orogen.{name}'] = disp
 dump(OUT + 'assets/orogen/lang/en_us.json', lang)
