@@ -1,0 +1,11 @@
+{
+  "values": [
+    "orogen:tundra",
+    "orogen:cold_steppe",
+    "orogen:prairie",
+    "orogen:wetland",
+    "orogen:mediterranean_scrub",
+    "orogen:hot_desert",
+    "orogen:dry_savanna"
+  ]
+}
