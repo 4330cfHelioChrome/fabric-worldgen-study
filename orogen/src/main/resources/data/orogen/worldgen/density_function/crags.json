@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:mul",
+  "argument1": {
+    "type": "minecraft:clamp",
+    "input": {
+      "type": "minecraft:mul",
+      "argument1": 2.0,
+      "argument2": "orogen:ranges"
+    },
+    "min": 0.0,
+    "max": 1.0
+  },
+  "argument2": {
+    "type": "minecraft:mul",
+    "argument1": 0.12,
+    "argument2": {
+      "type": "minecraft:noise",
+      "noise": "orogen:crag",
+      "xz_scale": 1.0,
+      "y_scale": 2.0
+    }
+  }
+}
