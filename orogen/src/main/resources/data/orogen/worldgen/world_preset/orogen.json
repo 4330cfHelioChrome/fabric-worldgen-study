@@ -1,7 +1,7 @@
 {
   "dimensions": {
     "minecraft:overworld": {
-      "type": "minecraft:overworld",
+      "type": "orogen:overworld_tall",
       "generator": {
         "type": "minecraft:noise",
         "biome_source": {
