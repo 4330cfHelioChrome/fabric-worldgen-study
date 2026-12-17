@@ -1,3 +1,22 @@
 {
-  "generator.orogen.orogen": "Orogen (Realistic)"
+  "generator.orogen.orogen": "Orogen (Realistic)",
+  "biome.orogen.glacier_peaks": "Glacier Peaks",
+  "biome.orogen.rocky_peaks": "Rocky Peaks",
+  "biome.orogen.alpine_tundra": "Alpine Tundra",
+  "biome.orogen.alpine_meadow": "Alpine Meadow",
+  "biome.orogen.montane_forest": "Montane Forest",
+  "biome.orogen.highlands": "Highlands",
+  "biome.orogen.tundra": "Tundra",
+  "biome.orogen.boreal_forest": "Boreal Forest",
+  "biome.orogen.cold_steppe": "Cold Steppe",
+  "biome.orogen.prairie": "Prairie",
+  "biome.orogen.deciduous_forest": "Deciduous Forest",
+  "biome.orogen.temperate_rainforest": "Temperate Rainforest",
+  "biome.orogen.wetland": "Wetland",
+  "biome.orogen.mediterranean_scrub": "Mediterranean Scrub",
+  "biome.orogen.oak_woodland": "Oak Woodland",
+  "biome.orogen.subtropical_forest": "Subtropical Forest",
+  "biome.orogen.hot_desert": "Hot Desert",
+  "biome.orogen.dry_savanna": "Dry Savanna",
+  "biome.orogen.tropical_rainforest": "Tropical Rainforest"
 }
