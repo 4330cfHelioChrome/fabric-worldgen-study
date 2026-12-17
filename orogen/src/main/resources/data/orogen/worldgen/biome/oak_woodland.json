@@ -82,7 +82,9 @@
       "minecraft:red_mushroom_normal",
       "minecraft:patch_pumpkin",
       "minecraft:patch_sugar_cane",
-      "minecraft:patch_firefly_bush_near_water"
+      "minecraft:patch_firefly_bush_near_water",
+      "minecraft:fallen_oak_tree",
+      "minecraft:patch_leaf_litter"
     ],
     [
       "minecraft:freeze_top_layer"
