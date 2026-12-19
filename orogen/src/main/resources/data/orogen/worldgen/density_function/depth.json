@@ -7,5 +7,9 @@
     "to_value": -4.0,
     "to_y": 640
   },
-  "argument2": "minecraft:overworld_large_biomes/offset"
+  "argument2": {
+    "type": "minecraft:min",
+    "argument1": "minecraft:overworld_large_biomes/offset",
+    "argument2": 0.1
+  }
 }
