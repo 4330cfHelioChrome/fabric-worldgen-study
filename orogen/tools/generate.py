@@ -80,7 +80,13 @@ SLOPE = 3.0 / 384
 VGRAD = {"type": "minecraft:y_clamped_gradient", "from_value": 1.5, "from_y": -64, "to_value": -1.5, "to_y": 320}
 GRAD = {"type": "minecraft:y_clamped_gradient", "from_value": 1.5, "from_y": MIN_Y,
         "to_value": round(1.5 - SLOPE * HEIGHT, 6), "to_y": TOP}
-df('depth', add(GRAD, LB + 'offset'))
+# Tame vanilla relief: our belts make the mountains, vanilla only hills (cap ~y140).
+# A higher minimum factor and weaker 3D noise give smooth slopes instead of spiky rubble.
+mn = lambda a, b: {"type": "minecraft:min", "argument1": a, "argument2": b}
+mx = lambda a, b: {"type": "minecraft:max", "argument1": a, "argument2": b}
+OFF = mn(LB + 'offset', 0.1)
+FAC = mx(LB + 'factor', 2.5)
+df('depth', add(GRAD, OFF))
 
 df('land_mask', cl(add(0.5, mul(4.0, CONT)), 0.0, 1.0))
 df('ocean_mask', add(1.0, mul(-1.0, "orogen:land_mask")))
@@ -92,7 +98,7 @@ df('coast_boost', add(1.0, mul(0.6, band(CONT, 0.05, 6.0))))
 amp = mul(add(0.7, mul(-0.3, ERO)), "orogen:coast_boost")
 # ridged detail (1-|n|): arêtes and valleys aligned with the belt instead of vanilla's random spikes
 ridged = cl(add(1.0, mul(-1.0, ab(mul(2.0, nz("orogen:detail", 0.5))))), 0.0, 1.0)
-df('ranges', mul("orogen:land_mask", mul(amp, mul(2.6, mul("orogen:plate_ridge", add(0.6, mul(0.5, ridged)))))))
+df('ranges', mul("orogen:land_mask", mul(amp, mul(2.6, mul("orogen:plate_ridge", add(0.75, mul(0.3, ridged)))))))
 # smooth 0..1 elevation signal for biome placement (no detail noise -> clean biome borders)
 df('relief', cache(cl(mul("orogen:land_mask", mul("orogen:plate_ridge", "orogen:coast_boost")), 0.0, 1.0)))
 df('hills', mul("orogen:land_mask", mul(add(0.5, mul(-0.5, ERO)), mul(0.22, nz("orogen:hills", 0.5)))))
@@ -112,6 +118,8 @@ df('crags', mul(cl(mul(2.0, "orogen:relief"), 0.0, 1.0), mul(0.06, nz("orogen:cr
 H = add("orogen:depth", "orogen:height")
 sc = walk(load('worldgen/density_function/overworld_large_biomes/sloped_cheese.json'), LB + 'depth', add(H, "orogen:crags"))
 sc = walk(sc, LB + 'jaggedness', 0.0)   # vanilla jagged spikes ignore our belts -> removed
+sc = walk(sc, LB + 'factor', FAC)
+sc = walk(sc, "minecraft:overworld/base_3d_noise", mul(0.6, "minecraft:overworld/base_3d_noise"))
 df('sloped_cheese', sc)
 
 # ================================================================ noise settings
@@ -128,7 +136,8 @@ r['temperature'] = cl(add(r['temperature'], mul(-0.9, "orogen:relief")), -1.0, 1
 r['vegetation'] = cl(add(r['vegetation'], mul(-0.5, cl(add(CONT, -0.3), 0.0, 1.0))), -1.0, 1.0)  # dry interiors
 r['ridges'] = cl(add(mul(0.4, "minecraft:overworld/ridges"),
                      add("orogen:relief", mul(-2.0, "orogen:river_mask"))), -1.0, 1.0)
-psl = walk(r['preliminary_surface_level'], LB + 'offset', add(LB + 'offset', "orogen:height"))
+psl = walk(r['preliminary_surface_level'], LB + 'offset', add(OFF, "orogen:height"))
+psl = walk(psl, LB + 'factor', FAC)
 psl = walk(psl, VGRAD, GRAD)
 psl['upper_bound'] = float(TOP)   # vanilla estimate caps at 320 and ignores our height
 r['preliminary_surface_level'] = psl
