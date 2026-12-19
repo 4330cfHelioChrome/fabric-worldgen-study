@@ -188,55 +188,6 @@ placed('boulders_sparse', 'orogen:andesite_boulder', 6)
 placed('boulders_common', 'orogen:andesite_boulder', 2)
 placed('mossy_boulders', 'orogen:mossy_boulder', 3)
 
-# ================================================================ trees (taller, bare lower trunks, broad crowns)
-def setp(o, path, v):
-    for k in path[:-1]: o = o[k]
-    o[path[-1]] = v
-U = lambda lo, hi: {"type": "minecraft:uniform", "min_inclusive": lo, "max_inclusive": hi}
-SAPLING = {'spruce': 'spruce_sapling', 'oak': 'oak_sapling', 'birch': 'birch_sapling'}
-def tree(name, src, sapling, changes):
-    c = load(f'worldgen/configured_feature/{src}.json')
-    for path, v in changes.items():
-        setp(c['config'], path.split('.'), v)
-    dump(W + f'configured_feature/{name}.json', c)
-    dump(W + f'placed_feature/{name}_checked.json', {"feature": f"orogen:{name}", "placement": [
-        {"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:would_survive",
-         "state": {"Name": f"minecraft:{sapling}", "Properties": {"stage": "0"}}}}]})
-tree('tall_spruce', 'spruce', 'spruce_sapling', {
-    'trunk_placer.base_height': 12, 'trunk_placer.height_rand_a': 6, 'trunk_placer.height_rand_b': 3,
-    'foliage_placer.radius': U(2, 3), 'foliage_placer.trunk_height': U(4, 7)})
-tree('tall_pine', 'pine', 'spruce_sapling', {
-    'trunk_placer.base_height': 14, 'trunk_placer.height_rand_a': 6,
-    'foliage_placer.height': U(5, 8), 'foliage_placer.radius': U(1, 2)})
-tree('old_oak', 'fancy_oak_leaf_litter', 'oak_sapling', {
-    'trunk_placer.base_height': 7, 'trunk_placer.height_rand_a': 9, 'foliage_placer.height': 5})
-tree('mature_oak', 'oak_leaf_litter', 'oak_sapling', {
-    'trunk_placer.base_height': 6, 'trunk_placer.height_rand_a': 3, 'foliage_placer.height': 4})
-tree('tall_birch', 'birch_leaf_litter', 'birch_sapling', {
-    'trunk_placer.base_height': 9, 'trunk_placer.height_rand_a': 4, 'foliage_placer.height': 4})
-def forest(ratio, factor, offset):   # patchy density with natural clearings
-    return {"type": "minecraft:noise_based_count", "noise_to_count_ratio": ratio,
-            "noise_factor": factor, "noise_offset": offset}
-def sparse(chance): return {"type": "minecraft:rarity_filter", "chance": chance}
-# biome: (count placement, [(tree, chance)...], default tree). Biomes not listed keep vanilla trees.
-TREES = {
- 'boreal_forest':    (forest(10, 160.0, 0.5), [('tall_spruce', 0.55), ('tall_pine', 0.6)], 'tall_birch'),
- 'montane_forest':   (forest(7, 160.0, 0.3), [('tall_pine', 0.5)], 'tall_spruce'),
- 'deciduous_forest': (forest(10, 160.0, 0.45), [('old_oak', 0.3), ('tall_birch', 0.25)], 'mature_oak'),
- 'oak_woodland':     (forest(3, 200.0, 0.0), [('old_oak', 0.5)], 'mature_oak'),
- 'alpine_meadow':    (sparse(4), [], 'tall_spruce'),
- 'highlands':        (sparse(6), [], 'tall_pine'),
- 'prairie':          (sparse(20), [], 'old_oak'),
- 'cold_steppe':      (sparse(24), [], 'tall_pine'),
-}
-for b, (count, mix, default) in TREES.items():
-    dump(W + f'configured_feature/trees_{b}.json', {"type": "minecraft:random_selector", "config": {
-        "features": [{"feature": f"orogen:{t}_checked", "chance": c} for t, c in mix],
-        "default": f"orogen:{default}_checked"}})
-    dump(W + f'placed_feature/trees_{b}.json', {"feature": f"orogen:trees_{b}", "placement": [
-        count, {"type": "minecraft:in_square"}, {"type": "minecraft:surface_water_depth_filter", "max_water_depth": 0},
-        {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"}, {"type": "minecraft:biome"}]})
-
 # ================================================================ biomes
 # name: (vanilla source, overrides, display name, extra features)
 BIOMES = {
@@ -271,11 +222,6 @@ for name, (src, ov, disp, extra) in BIOMES.items():
     if 'grass' in ov: b['effects']['grass_color'] = ov['grass']
     if 'foliage' in ov: b['effects']['foliage_color'] = ov['foliage']
     b['_extra'] = [ref(e) for e in extra]
-    if name in TREES:   # swap vanilla tree features for this biome's own mix, same position
-        veg = b['features'][VEG]
-        idx = [i for i, f in enumerate(veg) if f.startswith('minecraft:trees_')]
-        veg[idx[0]] = f'orogen:trees_{name}'
-        for i in reversed(idx[1:]): veg.pop(i)
     biome_data['orogen:' + name] = b
     lang[f'biome.orogen.{name}'] = disp
 dump(OUT + 'assets/orogen/lang/en_us.json', lang)
