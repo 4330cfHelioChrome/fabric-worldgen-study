@@ -39,13 +39,23 @@
               "shift_x": {
                 "type": "minecraft:mul",
                 "argument1": 25.0,
-                "argument2": "minecraft:shift_x"
+                "argument2": {
+                  "type": "minecraft:noise",
+                  "noise": "orogen:warp_x",
+                  "xz_scale": 0.25,
+                  "y_scale": 0.0
+                }
               },
               "shift_y": 0.0,
               "shift_z": {
                 "type": "minecraft:mul",
                 "argument1": 25.0,
-                "argument2": "minecraft:shift_z"
+                "argument2": {
+                  "type": "minecraft:noise",
+                  "noise": "orogen:warp_z",
+                  "xz_scale": 0.25,
+                  "y_scale": 0.0
+                }
               }
             }
           }
