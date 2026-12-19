@@ -24,10 +24,10 @@
         "argument1": "orogen:plate_ridge",
         "argument2": {
           "type": "minecraft:add",
-          "argument1": 0.6,
+          "argument1": 0.75,
           "argument2": {
             "type": "minecraft:mul",
-            "argument1": 0.5,
+            "argument1": 0.3,
             "argument2": {
               "type": "minecraft:clamp",
               "input": {
