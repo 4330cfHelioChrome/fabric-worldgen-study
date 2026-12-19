@@ -262,14 +262,22 @@
                                   "type": "minecraft:cache_2d",
                                   "argument": {
                                     "type": "minecraft:add",
-                                    "argument1": "minecraft:overworld_large_biomes/offset",
+                                    "argument1": {
+                                      "type": "minecraft:min",
+                                      "argument1": "minecraft:overworld_large_biomes/offset",
+                                      "argument2": 0.1
+                                    },
                                     "argument2": "orogen:height"
                                   }
                                 }
                               },
                               "argument2": {
                                 "type": "minecraft:cache_2d",
-                                "argument": "minecraft:overworld_large_biomes/factor"
+                                "argument": {
+                                  "type": "minecraft:max",
+                                  "argument1": "minecraft:overworld_large_biomes/factor",
+                                  "argument2": 2.5
+                                }
                               }
                             }
                           }
