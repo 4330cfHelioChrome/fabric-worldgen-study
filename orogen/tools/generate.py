@@ -36,9 +36,12 @@ cube = lambda a: {"type": "minecraft:cube", "argument": a}
 ab = lambda a: {"type": "minecraft:abs", "argument": a}
 cl = lambda a, lo, hi: {"type": "minecraft:clamp", "input": a, "min": lo, "max": hi}
 nz = lambda n, s, ys=0.0: {"type": "minecraft:noise", "noise": n, "xz_scale": s, "y_scale": ys}
+# Domain warp with our own low-frequency noise (~2000-block wavelength).
+# Shift is in noise units (blocks * xz_scale). Vanilla shift_x changes every ~30 blocks:
+# amplifying it scrambled the noise into needle spikes (fixed in 1.4.1).
+WARP = lambda axis: {"type": "minecraft:noise", "noise": f"orogen:warp_{axis}", "xz_scale": 0.25, "y_scale": 0.0}
 wn = lambda n, s, w: {"type": "minecraft:shifted_noise", "noise": n, "xz_scale": s, "y_scale": 0.0,
-                      "shift_x": mul(w, "minecraft:shift_x"), "shift_y": 0.0,
-                      "shift_z": mul(w, "minecraft:shift_z")}
+                      "shift_x": mul(w, WARP('x')), "shift_y": 0.0, "shift_z": mul(w, WARP('z'))}
 cache = lambda a: {"type": "minecraft:cache_2d", "argument": a}
 # 1 at x == c, 0 at |x - c| >= 1/k
 band = lambda x, c, k: cl(add(1.0, mul(-1.0, ab(mul(k, add(x, -c))))), 0.0, 1.0)
@@ -61,7 +64,8 @@ dump(D + 'dimension_type/overworld_tall.json', dt)
 # ================================================================ noises
 for name, first, amps in [('boundary', -10, [1.0, 1.0, 0.5, 0.25]), ('detail', -6, [1.0, 0.5, 0.5]),
                           ('hills', -7, [1.0, 1.0, 0.5]), ('river', -9, [1.0, 1.0, 0.5]),
-                          ('crag', -5, [1.0, 0.5, 0.25]), ('strata', -6, [1.0, 1.0])]:
+                          ('crag', -5, [1.0, 0.5, 0.25]), ('strata', -6, [1.0, 1.0]),
+                          ('warp_x', -9, [1.0, 0.5]), ('warp_z', -9, [1.0, 0.5])]:
     dump(W + f'noise/{name}.json', {"firstOctave": first, "amplitudes": amps})
 
 # ================================================================ terrain
@@ -81,7 +85,7 @@ df('depth', add(GRAD, LB + 'offset'))
 df('land_mask', cl(add(0.5, mul(4.0, CONT)), 0.0, 1.0))
 df('ocean_mask', add(1.0, mul(-1.0, "orogen:land_mask")))
 # plate boundaries: one warped ridge field shared by mountains, ocean ridges and trenches
-ridge = cl(add(1.0, mul(-1.0, ab(mul(3.0, wn("orogen:boundary", 0.1, 25.0))))), 0.0, 1.0)
+ridge = cl(add(1.0, mul(-1.0, ab(mul(3.0, wn("orogen:boundary", 0.1, 40.0))))), 0.0, 1.0)
 df('plate_ridge', cache(cube(ridge)))
 # active margins: belts are ~60% taller near coasts (Andes-style), lower deep inland
 df('coast_boost', add(1.0, mul(0.6, band(CONT, 0.05, 6.0))))
